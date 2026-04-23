@@ -10,7 +10,11 @@ from unittest.mock import MagicMock
 import pytest
 from pyspark.sql import Row
 
-from glue_common.batch_ohlc_main import BatchOhlcArgs, _read_raw, run  # type: ignore[reportPrivateUsage]
+from glue_common.batch_ohlc_main import (
+    BatchOhlcArgs,
+    _read_raw,  # pyright: ignore[reportPrivateUsage]
+    run,
+)
 
 if TYPE_CHECKING:
     from pyspark.sql import DataFrame, SparkSession
