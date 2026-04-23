@@ -33,3 +33,27 @@ def kinesis_stream_name() -> str:
 def kinesis_client(aws_region: str) -> Any:
     client: Any = boto3.client("kinesis", region_name=aws_region)
     return client
+
+
+@pytest.fixture(scope="session")
+def glue_client(aws_region: str) -> Any:
+    client: Any = boto3.client("glue", region_name=aws_region)
+    return client
+
+
+@pytest.fixture(scope="session")
+def iceberg_database_name() -> str:
+    name = os.environ.get("ICEBERG_DATABASE_NAME")
+    if not name:
+        pytest.skip("ICEBERG_DATABASE_NAME not set; evaluation tests require a live deploy")
+    return name
+
+
+@pytest.fixture(scope="session")
+def parquet_projection_database_name() -> str:
+    name = os.environ.get("PARQUET_PROJECTION_DATABASE_NAME")
+    if not name:
+        pytest.skip(
+            "PARQUET_PROJECTION_DATABASE_NAME not set; evaluation tests require a live deploy",
+        )
+    return name

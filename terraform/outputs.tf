@@ -17,3 +17,11 @@ output "glue_role_arn" {
 output "firehose_role_arn" {
   value = aws_iam_role.firehose.arn
 }
+
+output "glue_databases" {
+  value = { for k, v in aws_glue_catalog_database.per_mode : k => v.name }
+}
+
+output "target_databases" {
+  value = join(",", [for k, v in aws_glue_catalog_database.per_mode : v.name])
+}
