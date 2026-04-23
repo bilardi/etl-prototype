@@ -1,0 +1,17 @@
+{
+  "JobName": "etl-prototype-demo-glue-job-batch",
+  "WorkerType": "G.1X",
+  "NumberOfWorkers": 2,
+  "Timeout": 60,
+  "Arguments": {
+    "--SCRIPT_PATH": "src/glue_jobs/batch_ohlc.py",
+    "--JOB_NAME": "test-batch",
+    "--LOAD_DATA_MODE": "parquet",
+    "--SOURCE_DATABASE": "etl_prototype_demo_parquet_projection",
+    "--SOURCE_TABLE": "raw",
+    "--TARGET_DATABASES": "etl_prototype_demo_iceberg,etl_prototype_demo_parquet_projection",
+    "--TARGET_TABLE_PREFIX": "aggregated",
+    "--TIMEFRAMES": "1m,5m",
+    "--BUCKET_NAME": "etl-prototype-demo-bucket"
+  }
+}

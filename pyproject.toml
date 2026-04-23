@@ -7,12 +7,13 @@ where = ["src"]
 include = ["glue_common*"]
 
 [project]
-name = "etl-prototype"
+name = "glue-common"
 version = "0.1.0"
 requires-python = ">=3.10,<3.12"
-description = "ETL prototype PoC: Kinesis + Firehose + Glue (batch + streaming) + Athena"
+description = "Common library shared by the etl-prototype Glue jobs (config, OHLC, z-score, orchestrators)"
 readme = "README.md"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Alessandra Bilardi", email = "alessandra.bilardi@corley.it" }]
 dependencies = [
   "boto3",

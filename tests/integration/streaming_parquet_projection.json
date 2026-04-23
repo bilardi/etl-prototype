@@ -1,0 +1,16 @@
+{
+  "JobName": "etl-prototype-demo-glue-stream-anomaly",
+  "WorkerType": "G.1X",
+  "NumberOfWorkers": 2,
+  "Timeout": 60,
+  "Arguments": {
+    "--SCRIPT_PATH": "src/glue_jobs/streaming_anomaly.py",
+    "--JOB_NAME": "test-stream",
+    "--STREAM_NAME": "etl-prototype-demo-kinesis",
+    "--TARGET_DATABASES": "etl_prototype_demo_iceberg,etl_prototype_demo_parquet_projection",
+    "--TARGET_TABLE": "anomalies",
+    "--BUCKET_NAME": "etl-prototype-demo-bucket",
+    "--WINDOW_MINUTES": "5",
+    "--Z_THRESHOLD": "3.0"
+  }
+}

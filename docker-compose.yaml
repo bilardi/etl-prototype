@@ -1,0 +1,34 @@
+services:
+  glue4:
+    profiles: ["glue4"]
+    image: public.ecr.aws/glue/aws-glue-libs:glue_libs_4.0.0_image_01
+    environment:
+      - AWS_PROFILE=${AWS_PROFILE}
+      - AWS_REGION=${AWS_REGION}
+      - TEST_JSON=${TEST_JSON:-tests/integration/batch_iceberg.json}
+    volumes:
+      - ${HOME}/.aws:/home/glue_user/.aws:z
+      - ${PWD}:/home/glue_user/workspace/:z
+    working_dir: /home/glue_user/workspace
+    entrypoint: []
+    command:
+      - bash
+      - -c
+      - bash tests/integration/local_test.sh "$$TEST_JSON"
+
+  glue5:
+    profiles: ["glue5"]
+    image: public.ecr.aws/glue/aws-glue-libs:5
+    environment:
+      - AWS_PROFILE=${AWS_PROFILE}
+      - AWS_REGION=${AWS_REGION}
+      - TEST_JSON=${TEST_JSON:-tests/integration/batch_iceberg.json}
+    volumes:
+      - ${HOME}/.aws:/home/hadoop/.aws:z
+      - ${PWD}:/home/hadoop/workspace/:z
+    working_dir: /home/hadoop/workspace
+    entrypoint: []
+    command:
+      - bash
+      - -c
+      - bash tests/integration/local_test.sh "$$TEST_JSON"
