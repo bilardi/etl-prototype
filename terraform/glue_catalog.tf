@@ -4,7 +4,9 @@ locals {
     { name = "sector", type = "string" },
     { name = "price", type = "double" },
     { name = "change", type = "double" },
-    { name = "event_timestamp", type = "timestamp" },
+    # event_timestamp is string (ISO 8601) because Firehose JSON->Parquet conversion
+    # rejects ISO 8601 with T/timezone for Hive timestamp. Cast to timestamp in Spark.
+    { name = "event_timestamp", type = "string" },
   ]
   aggregated_columns = [
     { name = "ticker_symbol", type = "string" },

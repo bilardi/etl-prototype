@@ -2,46 +2,32 @@
 
 Marked @pytest.mark.evaluation: requires a live Kinesis stream deployed via
 Terraform. Run with: make test-evaluation
+
+The producer is launched by the session-scoped ``producer_data_flowed`` fixture
+in conftest.py, shared with other evaluation tests to avoid duplicate runs.
 """
 
 from __future__ import annotations
 
 import json
-import time
 from typing import Any
 
 import pytest
 
-from producer.stock_ticker import main
-
 _EXPECTED_FIELDS = frozenset({"ticker_symbol", "sector", "price", "change", "event_timestamp"})
-_FLUSH_SECONDS = 3
-_DURATION_SECONDS = 5
-_RATE_PER_SECOND = 2
-_READ_LIMIT = 20
+_READ_LIMIT = 50
 
 
 @pytest.mark.evaluation
 def test_producer_writes_records_with_expected_shape(
+    producer_data_flowed: None,  # noqa: ARG001  session fixture side-effect
     kinesis_stream_name: str,
     kinesis_client: Any,
 ) -> None:
-    """Producer pushes records; at least one lands with the expected JSON shape."""
-    main(
-        [
-            "--stream",
-            kinesis_stream_name,
-            "--scenario",
-            "stable",
-            "--duration",
-            str(_DURATION_SECONDS),
-            "--rate",
-            str(_RATE_PER_SECOND),
-        ],
-    )
+    """Verify at least one record in the stream has the expected JSON shape.
 
-    time.sleep(_FLUSH_SECONDS)
-
+    The producer ran via the session fixture.
+    """
     shards = kinesis_client.list_shards(StreamName=kinesis_stream_name)["Shards"]
     assert shards, f"no shards found in stream {kinesis_stream_name!r}"
 
