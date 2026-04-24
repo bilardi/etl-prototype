@@ -78,6 +78,22 @@ def parquet_projection_database_name() -> str:
 
 
 @pytest.fixture(scope="session")
+def glue_batch_job_name() -> str:
+    name = os.environ.get("GLUE_BATCH_JOB_NAME")
+    if not name:
+        pytest.skip("GLUE_BATCH_JOB_NAME not set; evaluation tests require a live deploy")
+    return name
+
+
+@pytest.fixture(scope="session")
+def glue_stream_job_name() -> str:
+    name = os.environ.get("GLUE_STREAM_JOB_NAME")
+    if not name:
+        pytest.skip("GLUE_STREAM_JOB_NAME not set; evaluation tests require a live deploy")
+    return name
+
+
+@pytest.fixture(scope="session")
 def producer_data_flowed(kinesis_stream_name: str) -> None:
     """Run the producer long enough for Firehose to flush at least once.
 

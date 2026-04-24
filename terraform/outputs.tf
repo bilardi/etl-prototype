@@ -25,3 +25,11 @@ output "glue_databases" {
 output "target_databases" {
   value = join(",", [for k, v in aws_glue_catalog_database.per_mode : v.name])
 }
+
+output "glue_batch_job_name" {
+  value = module.glue_batch.job_name
+}
+
+output "glue_stream_job_name" {
+  value = module.glue_streaming.job_name
+}
