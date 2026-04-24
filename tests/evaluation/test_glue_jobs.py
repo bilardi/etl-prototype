@@ -46,10 +46,9 @@ def test_glue_batch_job_exists_with_expected_arguments(
     default_args = job.get("DefaultArguments", {})
     missing = _BATCH_EXPECTED_ARGS - default_args.keys()
     assert not missing, f"batch job missing default arguments: {missing}"
-    assert default_args["--additional-python-modules"].endswith("glue_common.whl"), (
-        f"--additional-python-modules should point to glue_common.whl, got "
-        f"{default_args['--additional-python-modules']!r}"
-    )
+    wheel_uri = default_args["--additional-python-modules"]
+    assert "glue_common" in wheel_uri, f"expected glue_common in wheel URI, got {wheel_uri!r}"
+    assert wheel_uri.endswith(".whl"), f"expected .whl suffix in wheel URI, got {wheel_uri!r}"
 
 
 @pytest.mark.evaluation
@@ -66,7 +65,6 @@ def test_glue_stream_job_exists_with_expected_arguments(
     default_args = job.get("DefaultArguments", {})
     missing = _STREAM_EXPECTED_ARGS - default_args.keys()
     assert not missing, f"stream job missing default arguments: {missing}"
-    assert default_args["--additional-python-modules"].endswith("glue_common.whl"), (
-        f"--additional-python-modules should point to glue_common.whl, got "
-        f"{default_args['--additional-python-modules']!r}"
-    )
+    wheel_uri = default_args["--additional-python-modules"]
+    assert "glue_common" in wheel_uri, f"expected glue_common in wheel URI, got {wheel_uri!r}"
+    assert wheel_uri.endswith(".whl"), f"expected .whl suffix in wheel URI, got {wheel_uri!r}"

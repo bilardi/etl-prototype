@@ -1,5 +1,24 @@
 # --- Build the wheel and upload to S3 ---
 
+locals {
+  glue_common_package_name   = "glue_common"
+  glue_common_init_path      = "${path.root}/../src/${local.glue_common_package_name}/__init__.py"
+  glue_common_init_content   = file(local.glue_common_init_path)
+  glue_common_version        = regex("__version__\\s*=\\s*\"([^\"]+)\"", local.glue_common_init_content)[0]
+  glue_common_wheel_filename = "${local.glue_common_package_name}-${local.glue_common_version}-py3-none-any.whl"
+
+  # Iceberg catalog backed by Glue Data Catalog: extensions + catalog registration.
+  # Glue concatenates "--conf k1=v1 --conf k2=v2 ..." when the value contains " --conf ".
+  iceberg_spark_conf = join(" --conf ", [
+    "spark.sql.extensions=org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions",
+    "spark.sql.catalog.glue_catalog=org.apache.iceberg.spark.SparkCatalog",
+    "spark.sql.catalog.glue_catalog.catalog-impl=org.apache.iceberg.aws.glue.GlueCatalog",
+    "spark.sql.catalog.glue_catalog.io-impl=org.apache.iceberg.aws.s3.S3FileIO",
+    "spark.sql.catalog.glue_catalog.warehouse=s3://${aws_s3_bucket.main.id}/iceberg/",
+    "spark.sql.defaultCatalog=glue_catalog",
+  ])
+}
+
 resource "null_resource" "glue_common_wheel" {
   triggers = {
     source_hash = sha256(join(",", [
@@ -16,8 +35,8 @@ resource "null_resource" "glue_common_wheel" {
 
 resource "aws_s3_object" "glue_common_wheel" {
   bucket = aws_s3_bucket.main.id
-  key    = "artifacts/glue_common.whl"
-  source = "${path.root}/../dist/glue_common.whl"
+  key    = "artifacts/wheels/${local.glue_common_wheel_filename}"
+  source = "${path.root}/../dist/${local.glue_common_wheel_filename}"
   etag   = null_resource.glue_common_wheel.triggers.source_hash
 
   depends_on = [null_resource.glue_common_wheel]
@@ -62,6 +81,8 @@ module "glue_batch" {
     "--TARGET_TABLE_PREFIX" = "aggregated"
     "--TIMEFRAMES"          = var.timeframes
     "--BUCKET_NAME"         = aws_s3_bucket.main.id
+    "--datalake-formats"    = "iceberg"
+    "--conf"                = local.iceberg_spark_conf
   }
 
   tags = local.tags
@@ -89,6 +110,8 @@ module "glue_streaming" {
     "--BUCKET_NAME"      = aws_s3_bucket.main.id
     "--WINDOW_MINUTES"   = tostring(var.window_minutes)
     "--Z_THRESHOLD"      = tostring(var.z_threshold)
+    "--datalake-formats" = "iceberg"
+    "--conf"             = local.iceberg_spark_conf
   }
 
   tags = local.tags

@@ -76,6 +76,7 @@ def _cli_entrypoint() -> None:  # pyright: ignore[reportUnusedFunction]
     sc = SparkContext.getOrCreate()
     glue_context = GlueContext(sc)  # type: ignore[misc]
     spark = glue_context.spark_session  # type: ignore[misc]
+    # Iceberg catalog setup is applied via --conf in default_arguments (Terraform).
     job = Job(glue_context)  # type: ignore[misc]
     job.init(raw_args["JOB_NAME"], raw_args)  # type: ignore[misc]
 
@@ -109,8 +110,21 @@ def _cli_entrypoint() -> None:  # pyright: ignore[reportUnusedFunction]
                     f"SELECT * FROM _anom_src",
                 )
             else:
+                # Partition keys must match the projection schema in the Glue table:
+                # year (int, 4 digits), month/day/hour (string, 2 digits).
                 out_path = f"s3://{args.BUCKET_NAME}/parquet_projection/{target_table}/"
-                batch_df.write.mode("append").partitionBy("event_timestamp").parquet(out_path)
+                batch_with_partitions = (
+                    batch_df.withColumn("year", F.year(F.col("event_timestamp")))
+                    .withColumn("month", F.date_format(F.col("event_timestamp"), "MM"))
+                    .withColumn("day", F.date_format(F.col("event_timestamp"), "dd"))
+                    .withColumn("hour", F.date_format(F.col("event_timestamp"), "HH"))
+                )
+                batch_with_partitions.write.mode("append").partitionBy(
+                    "year",
+                    "month",
+                    "day",
+                    "hour",
+                ).parquet(out_path)
 
         (
             df.writeStream.foreachBatch(sink)

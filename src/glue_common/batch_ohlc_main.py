@@ -11,6 +11,8 @@ import sys
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from pyspark.sql import functions as F  # noqa: N812
+
 from glue_common.config import derive_target_table, parse_target_databases, parse_timeframes
 from glue_common.ohlc import OhlcAggregator
 
@@ -62,17 +64,23 @@ def _read_raw(
             connection_options={"paths": [parquet_path]},
             format="parquet",
         )
-        return dyf.toDF()  # type: ignore[return-value]
-    if mode == "spark":
-        return spark.read.parquet(parquet_path)
-    if mode == "iceberg":
+        df: DataFrame = dyf.toDF()
+    elif mode == "spark":
+        df = spark.read.parquet(parquet_path)
+    elif mode == "iceberg":
         dyf = glue_context.create_dynamic_frame.from_catalog(  # type: ignore[attr-defined]
             database=args.SOURCE_DATABASE,
             table_name=args.SOURCE_TABLE,
         )
-        return dyf.toDF()  # type: ignore[return-value]
-    msg = f"unknown LOAD_DATA_MODE: {mode!r}"
-    raise ValueError(msg)
+        df = dyf.toDF()
+    else:
+        msg = f"unknown LOAD_DATA_MODE: {mode!r}"
+        raise ValueError(msg)
+
+    # Raw schema keeps event_timestamp as string (Hive serde in Firehose does not
+    # parse ISO 8601 with T/timezone); cast to timestamp here so downstream Spark
+    # windowing functions work.
+    return df.withColumn("event_timestamp", F.to_timestamp(F.col("event_timestamp")))
 
 
 def run(
@@ -130,6 +138,9 @@ def _cli_entrypoint() -> None:  # pyright: ignore[reportUnusedFunction]
     sc = SparkContext.getOrCreate()
     glue_context = GlueContext(sc)  # type: ignore[misc]
     spark = glue_context.spark_session  # type: ignore[misc]
+    # Iceberg catalog setup (spark.sql.extensions, spark.sql.catalog.glue_catalog.*,
+    # spark.sql.defaultCatalog) is applied by Glue from --conf in default_arguments
+    # before SparkSession startup; nothing to configure here at runtime.
     job = Job(glue_context)  # type: ignore[misc]
     job.init(raw_args["JOB_NAME"], raw_args)  # type: ignore[misc]
 
@@ -145,8 +156,21 @@ def _cli_entrypoint() -> None:  # pyright: ignore[reportUnusedFunction]
                 f"WHEN NOT MATCHED THEN INSERT * ",
             )
         else:
+            # Partition keys must match the projection schema in the Glue table:
+            # year (int, 4 digits), month/day/hour (string, 2 digits).
             out_path = f"s3://{args.BUCKET_NAME}/parquet_projection/{target_table}/"
-            df.write.mode("append").partitionBy("window_start").parquet(out_path)
+            df_with_partitions = (
+                df.withColumn("year", F.year(F.col("window_start")))
+                .withColumn("month", F.date_format(F.col("window_start"), "MM"))
+                .withColumn("day", F.date_format(F.col("window_start"), "dd"))
+                .withColumn("hour", F.date_format(F.col("window_start"), "HH"))
+            )
+            df_with_partitions.write.mode("append").partitionBy(
+                "year",
+                "month",
+                "day",
+                "hour",
+            ).parquet(out_path)
 
     run(args, spark=spark, glue_context=glue_context, read_raw_fn=_read_raw, write_fn=write_fn)  # type: ignore[misc]
     job.commit()  # type: ignore[misc]

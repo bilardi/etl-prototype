@@ -39,9 +39,6 @@ test-evaluation:
 build-wheel:
 	rm -rf dist
 	uv build --wheel --out-dir dist
-	@BUILT=$$(ls dist/glue_common-*.whl | head -n 1); \
-	cp "$$BUILT" dist/glue_common.whl; \
-	echo "Built: $$BUILT -> dist/glue_common.whl"
 
 .PHONY: produce
 produce:

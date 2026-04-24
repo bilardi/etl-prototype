@@ -33,3 +33,7 @@ output "glue_batch_job_name" {
 output "glue_stream_job_name" {
   value = module.glue_streaming.job_name
 }
+
+output "athena_output_bucket" {
+  value = aws_s3_bucket.main.id
+}
