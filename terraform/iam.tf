@@ -33,8 +33,8 @@ resource "aws_iam_role_policy" "firehose" {
           "s3:DeleteObject",
         ]
         Resource = [
-          aws_s3_bucket.main.arn,
-          "${aws_s3_bucket.main.arn}/*",
+          data.aws_s3_bucket.main.arn,
+          "${data.aws_s3_bucket.main.arn}/*",
         ]
       },
       {
@@ -106,12 +106,12 @@ resource "aws_iam_role_policy" "glue" {
       {
         Effect   = "Allow"
         Action   = ["s3:ListBucket"]
-        Resource = aws_s3_bucket.main.arn
+        Resource = data.aws_s3_bucket.main.arn
       },
       {
         Effect   = "Allow"
         Action   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject", "s3:AbortMultipartUpload"]
-        Resource = "${aws_s3_bucket.main.arn}/*"
+        Resource = "${data.aws_s3_bucket.main.arn}/*"
       },
       {
         Effect = "Allow"

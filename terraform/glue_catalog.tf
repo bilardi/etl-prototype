@@ -99,7 +99,7 @@ resource "aws_glue_catalog_table" "iceberg" {
   }
 
   storage_descriptor {
-    location = "s3://${aws_s3_bucket.main.id}/iceberg/${each.value.table_name}/"
+    location = "s3://${data.aws_s3_bucket.main.id}/iceberg/${each.value.table_name}/"
 
     dynamic "columns" {
       for_each = local.table_definitions[each.value.table_name]
@@ -120,7 +120,7 @@ resource "aws_glue_catalog_table" "parquet_projection" {
   table_type = "EXTERNAL_TABLE"
 
   parameters = merge(local.projection_params, {
-    "storage.location.template" = "s3://${aws_s3_bucket.main.id}/parquet_projection/${each.value.table_name}/year=$${year}/month=$${month}/day=$${day}/hour=$${hour}/"
+    "storage.location.template" = "s3://${data.aws_s3_bucket.main.id}/parquet_projection/${each.value.table_name}/year=$${year}/month=$${month}/day=$${day}/hour=$${hour}/"
   })
 
   dynamic "partition_keys" {
@@ -132,7 +132,7 @@ resource "aws_glue_catalog_table" "parquet_projection" {
   }
 
   storage_descriptor {
-    location      = "s3://${aws_s3_bucket.main.id}/parquet_projection/${each.value.table_name}/"
+    location      = "s3://${data.aws_s3_bucket.main.id}/parquet_projection/${each.value.table_name}/"
     input_format  = "org.apache.hadoop.hive.ql.io.parquet.MapredParquetInputFormat"
     output_format = "org.apache.hadoop.hive.ql.io.parquet.MapredParquetOutputFormat"
 

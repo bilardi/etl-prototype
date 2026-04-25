@@ -41,7 +41,7 @@ resource "aws_kinesis_firehose_delivery_stream" "iceberg" {
 
     s3_configuration {
       role_arn   = aws_iam_role.firehose.arn
-      bucket_arn = aws_s3_bucket.main.arn
+      bucket_arn = data.aws_s3_bucket.main.arn
       prefix     = "iceberg/_firehose_errors/"
     }
   }
@@ -64,7 +64,7 @@ resource "aws_kinesis_firehose_delivery_stream" "parquet_projection" {
 
   extended_s3_configuration {
     role_arn            = aws_iam_role.firehose.arn
-    bucket_arn          = aws_s3_bucket.main.arn
+    bucket_arn          = data.aws_s3_bucket.main.arn
     prefix              = "parquet_projection/raw/year=!{timestamp:yyyy}/month=!{timestamp:MM}/day=!{timestamp:dd}/hour=!{timestamp:HH}/"
     error_output_prefix = "parquet_projection/_firehose_errors/year=!{timestamp:yyyy}/month=!{timestamp:MM}/day=!{timestamp:dd}/hour=!{timestamp:HH}/!{firehose:error-output-type}/"
     # AWS constraint: buffering_size >= 64 MB when data_format_conversion is enabled.

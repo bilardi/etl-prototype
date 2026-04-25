@@ -1,5 +1,5 @@
 output "bucket_name" {
-  value = aws_s3_bucket.main.id
+  value = data.aws_s3_bucket.main.id
 }
 
 output "kinesis_stream_name" {
@@ -35,5 +35,5 @@ output "glue_stream_job_name" {
 }
 
 output "athena_output_bucket" {
-  value = aws_s3_bucket.main.id
+  value = data.aws_s3_bucket.main.id
 }

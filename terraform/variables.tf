@@ -47,3 +47,9 @@ variable "timeframes" {
   type    = string
   default = "1m,5m"
 }
+
+variable "s3_bucket_name" {
+  description = "Existing S3 bucket name to reuse. Leave empty to create '<project_name>-<environment>-bucket' and manage it via Terraform."
+  type        = string
+  default     = ""
+}

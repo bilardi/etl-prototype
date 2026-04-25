@@ -14,7 +14,7 @@ locals {
     "spark.sql.catalog.glue_catalog=org.apache.iceberg.spark.SparkCatalog",
     "spark.sql.catalog.glue_catalog.catalog-impl=org.apache.iceberg.aws.glue.GlueCatalog",
     "spark.sql.catalog.glue_catalog.io-impl=org.apache.iceberg.aws.s3.S3FileIO",
-    "spark.sql.catalog.glue_catalog.warehouse=s3://${aws_s3_bucket.main.id}/iceberg/",
+    "spark.sql.catalog.glue_catalog.warehouse=s3://${data.aws_s3_bucket.main.id}/iceberg/",
     "spark.sql.defaultCatalog=glue_catalog",
   ])
 }
@@ -34,7 +34,7 @@ resource "null_resource" "glue_common_wheel" {
 }
 
 resource "aws_s3_object" "glue_common_wheel" {
-  bucket = aws_s3_bucket.main.id
+  bucket = data.aws_s3_bucket.main.id
   key    = "artifacts/wheels/${local.glue_common_wheel_filename}"
   source = "${path.root}/../dist/${local.glue_common_wheel_filename}"
   etag   = null_resource.glue_common_wheel.triggers.source_hash
@@ -45,14 +45,14 @@ resource "aws_s3_object" "glue_common_wheel" {
 # --- Upload thin wrapper scripts ---
 
 resource "aws_s3_object" "batch_script" {
-  bucket = aws_s3_bucket.main.id
+  bucket = data.aws_s3_bucket.main.id
   key    = "scripts/batch_ohlc.py"
   source = "${path.root}/../src/glue_jobs/batch_ohlc.py"
   etag   = filemd5("${path.root}/../src/glue_jobs/batch_ohlc.py")
 }
 
 resource "aws_s3_object" "streaming_script" {
-  bucket = aws_s3_bucket.main.id
+  bucket = data.aws_s3_bucket.main.id
   key    = "scripts/streaming_anomaly.py"
   source = "${path.root}/../src/glue_jobs/streaming_anomaly.py"
   etag   = filemd5("${path.root}/../src/glue_jobs/streaming_anomaly.py")
@@ -65,8 +65,8 @@ module "glue_batch" {
 
   name              = "${local.name_prefix}-glue-job-batch"
   role_arn          = aws_iam_role.glue.arn
-  script_s3_uri     = "s3://${aws_s3_bucket.main.id}/${aws_s3_object.batch_script.key}"
-  wheel_s3_uri      = "s3://${aws_s3_bucket.main.id}/${aws_s3_object.glue_common_wheel.key}"
+  script_s3_uri     = "s3://${data.aws_s3_bucket.main.id}/${aws_s3_object.batch_script.key}"
+  wheel_s3_uri      = "s3://${data.aws_s3_bucket.main.id}/${aws_s3_object.glue_common_wheel.key}"
   glue_version      = var.glue_version
   job_type          = "glueetl"
   timeout           = 30
@@ -80,7 +80,7 @@ module "glue_batch" {
     "--TARGET_DATABASES"    = join(",", [for k, v in aws_glue_catalog_database.per_mode : v.name])
     "--TARGET_TABLE_PREFIX" = "aggregated"
     "--TIMEFRAMES"          = var.timeframes
-    "--BUCKET_NAME"         = aws_s3_bucket.main.id
+    "--BUCKET_NAME"         = data.aws_s3_bucket.main.id
     "--datalake-formats"    = "iceberg"
     "--conf"                = local.iceberg_spark_conf
   }
@@ -95,8 +95,8 @@ module "glue_streaming" {
 
   name              = "${local.name_prefix}-glue-stream-anomaly"
   role_arn          = aws_iam_role.glue.arn
-  script_s3_uri     = "s3://${aws_s3_bucket.main.id}/${aws_s3_object.streaming_script.key}"
-  wheel_s3_uri      = "s3://${aws_s3_bucket.main.id}/${aws_s3_object.glue_common_wheel.key}"
+  script_s3_uri     = "s3://${data.aws_s3_bucket.main.id}/${aws_s3_object.streaming_script.key}"
+  wheel_s3_uri      = "s3://${data.aws_s3_bucket.main.id}/${aws_s3_object.glue_common_wheel.key}"
   glue_version      = var.glue_version
   job_type          = "gluestreaming"
   timeout           = 2880 # minutes; streaming runs indefinitely
@@ -107,7 +107,7 @@ module "glue_streaming" {
     "--STREAM_NAME"      = aws_kinesis_stream.main.name
     "--TARGET_DATABASES" = join(",", [for k, v in aws_glue_catalog_database.per_mode : v.name])
     "--TARGET_TABLE"     = "anomalies"
-    "--BUCKET_NAME"      = aws_s3_bucket.main.id
+    "--BUCKET_NAME"      = data.aws_s3_bucket.main.id
     "--WINDOW_MINUTES"   = tostring(var.window_minutes)
     "--Z_THRESHOLD"      = tostring(var.z_threshold)
     "--datalake-formats" = "iceberg"
