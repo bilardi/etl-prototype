@@ -1,0 +1,89 @@
+<mxfile host="app.diagrams.net" agent="claude-code">
+  <diagram id="etl-prototype" name="etl-prototype">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="1700" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="aws_group" parent="1" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=14;fontStyle=1;container=0;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_aws_cloud;strokeColor=#232F3E;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#232F3E;dashed=0" value="AWS" vertex="1">
+          <mxGeometry height="410" width="710" x="290" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="e_producer_kinesis" edge="1" parent="1" source="producer" style="strokeColor=#232F3E;fontSize=9;fontColor=#232F3E;labelBackgroundColor=#FFFFFF;endArrow=classic;" target="kinesis">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="sourcePoint" />
+            <mxPoint as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="local_group" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#232F3E;dashed=1;verticalAlign=top;align=left;spacingLeft=10;fontSize=14;fontStyle=1;fontColor=#232F3E;container=0;collapsible=0;recursiveResize=0;" value="Self-managed (local)" vertex="1">
+          <mxGeometry height="170" width="160" x="400" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="producer" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=none;fillColor=#232F3E;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.client" value="&lt;span style=&quot;background-color: light-dark(#ffffff, var(--ge-dark-color, #121212));&quot;&gt;Producer CLI&lt;br&gt;(stock_ticker.py)&lt;/span&gt;" vertex="1">
+          <mxGeometry height="80" width="80" x="440" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="e_producer_kinesis_label" parent="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=9;fontColor=#232F3E;" value="put_records" vertex="1">
+          <mxGeometry height="20" width="80" x="380" y="239" as="geometry" />
+        </mxCell>
+        <mxCell id="wh3WO5BeyPbmu0P4GTkg-4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#C79CFF;strokeColor=#8C4FFF;" value="" vertex="1">
+          <mxGeometry height="240" width="230" x="610" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="kinesis" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=none;fillColor=#8C4FFF;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.kinesis_data_streams" value="Kinesis&#xa;Data Stream" vertex="1">
+          <mxGeometry height="80" width="80" x="320" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="firehose_iceberg" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=none;fillColor=#8C4FFF;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.kinesis_data_firehose" value="Firehose&#xa;iceberg" vertex="1">
+          <mxGeometry height="80" width="80" x="480" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="firehose_parquet" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=none;fillColor=#8C4FFF;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.kinesis_data_firehose" value="Firehose&#xa;parquet_projection" vertex="1">
+          <mxGeometry height="80" width="80" x="480" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="glue_catalog" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=none;fillColor=#8C4FFF;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.glue_data_catalog" value="Glue Data Catalog&#xa;(2 DBs, 8 tables)" vertex="1">
+          <mxGeometry height="80" width="80" x="730" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="glue_batch" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=none;fillColor=#ED7100;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.glue" value="Glue batch&#xa;(OHLC, glueetl)" vertex="1">
+          <mxGeometry height="80" width="80" x="890" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="glue_streaming" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=none;fillColor=#ED7100;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.glue" value="Glue streaming&#xa;(z-score, gluestreaming)" vertex="1">
+          <mxGeometry height="80" width="80" x="480" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="athena" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=none;fillColor=#8C4FFF;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.athena" value="Amazon Athena&lt;br&gt;(SQL queries)" vertex="1">
+          <mxGeometry height="80" width="80" x="890" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="e_kinesis_firehose_iceberg" edge="1" parent="1" source="kinesis" style="strokeColor=#232F3E;fontSize=9;fontColor=#232F3E;labelBackgroundColor=#FFFFFF;endArrow=classic;" target="firehose_iceberg">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_kinesis_firehose_parquet" edge="1" parent="1" source="kinesis" style="strokeColor=#232F3E;fontSize=9;fontColor=#232F3E;labelBackgroundColor=#FFFFFF;endArrow=classic;" target="firehose_parquet">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_kinesis_streaming" edge="1" parent="1" source="kinesis" style="strokeColor=#232F3E;fontSize=9;fontColor=#232F3E;labelBackgroundColor=#FFFFFF;endArrow=classic;" target="glue_streaming">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_firehose_iceberg_s3" edge="1" parent="1" source="firehose_iceberg" style="strokeColor=#232F3E;fontSize=9;fontColor=#232F3E;labelBackgroundColor=#FFFFFF;endArrow=classic;" target="wh3WO5BeyPbmu0P4GTkg-4">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="639.9999999999998" y="370" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_firehose_parquet_s3" edge="1" parent="1" source="firehose_parquet" style="strokeColor=#232F3E;fontSize=9;fontColor=#232F3E;labelBackgroundColor=#FFFFFF;endArrow=classic;" target="wh3WO5BeyPbmu0P4GTkg-4">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="639.9999999999998" y="430" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_batch_s3" edge="1" parent="1" source="glue_batch" style="strokeColor=#232F3E;fontSize=9;fontColor=#232F3E;labelBackgroundColor=#FFFFFF;startArrow=classic;endArrow=classic;" target="wh3WO5BeyPbmu0P4GTkg-4">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="720" y="387.82608695652175" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_streaming_s3" edge="1" parent="1" source="glue_streaming" style="strokeColor=#232F3E;fontSize=9;fontColor=#232F3E;labelBackgroundColor=#FFFFFF;endArrow=classic;" target="wh3WO5BeyPbmu0P4GTkg-4">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="720" y="413.913043478261" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_athena_s3" edge="1" parent="1" source="athena" style="strokeColor=#232F3E;fontSize=9;fontColor=#232F3E;labelBackgroundColor=#FFFFFF;endArrow=classic;" target="wh3WO5BeyPbmu0P4GTkg-4">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="720" y="400" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="wh3WO5BeyPbmu0P4GTkg-3" parent="1" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=none;fillColor=#3F8624;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3" value="S3&lt;br&gt;datalake" vertex="1">
+          <mxGeometry height="80" width="80" x="640" y="310" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
